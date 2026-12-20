@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainlyDocs — Surat, PDF &amp; Tanda Tangan Digital</title>
+<meta name="description" content="ChainlyDocs: buat surat resmi, ekstrak teks dan halaman PDF, gabung dan pisah file, tanda tangan digital visual, dashboard grafik. Semua diproses lokal di browser, file tidak diunggah ke server.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B6BFF'/%3E%3Cpath d='M20 12h16l10 10v30H20z' fill='white'/%3E%3Cpath d='M36 12v10h10' fill='%23BFD9FF'/%3E%3Cpath d='M26 40c4-6 8 2 12-4' stroke='%230B6BFF' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600&family=Alex+Brush&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2A6B;--blue:#0B6BFF;--blue2:#3D8BFF;--bg:#F2F6FD;--card:#fff;--ink:#12233F;--mut:#5B6B84;--line:#DCE6F5;--ok:#0E9F6E;--warn:#E8930C;--bad:#E02424;--r:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);font-size:19px;text-decoration:none}
+.logo .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;display:grid;place-items:center;font-size:15px}
+nav.tabs{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}
+nav.tabs button{border:0;background:none;padding:8px 11px;border-radius:999px;color:var(--mut);font-weight:600}
+nav.tabs button.on{background:#E3EEFF;color:var(--navy)}
+.spacer{flex:1}.lang{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;color:var(--navy)}
+#chainlysso-chip{font-size:13px;white-space:nowrap}
+main{max-width:1180px;margin:auto;padding:20px 16px 90px}
+.hero{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-radius:22px;padding:28px;margin-bottom:18px}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,36px);line-height:1.15}
+.hero p{margin:0;max-width:720px;color:#D6E6FF;line-height:1.55}
+.priv{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;margin-top:14px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:left;transition:.15s}
+.tool:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(10,42,107,.12)}
+.tool .ic{font-size:30px}.tool h3{margin:10px 0 6px;color:var(--navy)}.tool p{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 6px;color:var(--navy);font-size:21px}.card h3{color:var(--navy)}
+.sub{color:var(--mut);margin:0 0 14px;line-height:1.55;font-size:14.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 5px}
+input[type=text],input[type=date],input[type=number],input[type=color],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FBFDFF;color:var(--ink)}
+textarea{line-height:1.55;resize:vertical}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:11px;padding:11px 18px;font-weight:700}
+.btn:hover{background:var(--blue2)}.btn.ghost{background:#EAF2FF;color:var(--navy)}.btn.warn{background:#FFF3E0;color:#9A5B00}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.drop{border:2px dashed #B9D2F7;border-radius:14px;padding:26px 16px;text-align:center;background:#F7FBFF;color:var(--mut);cursor:pointer}
+.drop.over{border-color:var(--blue);background:#EAF3FF}.drop b{color:var(--navy)}
+.filelist{list-style:none;margin:12px 0;padding:0}
+.filelist li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:8px;background:#FBFDFF;font-size:14px}
+.filelist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-weight:700;color:var(--navy)}
+.mini.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.note{background:#FFF8E8;border:1px solid #F3DFA8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+.tpl{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:14px 10px;font-weight:700;color:var(--navy);font-size:14px}
+.tpl.on{border-color:var(--blue);background:#EAF3FF}
+.a4wrap{background:#E7EEF9;border-radius:14px;padding:16px;overflow:auto}
+.a4{background:#fff;width:100%;max-width:640px;margin:auto;padding:44px 48px;box-shadow:0 6px 24px rgba(10,42,107,.16);font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.65;color:#111;min-height:760px}
+.kop{display:flex;gap:14px;align-items:center;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:18px}
+.kop .ini{width:58px;height:58px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-family:system-ui}
+.kop h4{margin:0;font-size:19px;letter-spacing:.4px;text-transform:uppercase}.kop p{margin:2px 0 0;font-size:12.5px}
+.a4 .meta{margin:14px 0}.a4 p{margin:0 0 10px;text-align:justify}
+.signblock{margin-top:34px;text-align:left;width:260px;margin-left:auto}
+.signblock img{max-height:84px;max-width:230px;display:block}
+.sigcanvas{width:100%;height:220px;border:1.5px dashed #B9D2F7;border-radius:14px;background:#fff;touch-action:none}
+.stampwrap{position:relative;display:inline-block;max-width:100%}
+.stampwrap canvas{max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}
+.stamp{position:absolute;cursor:move;border:1.5px dashed var(--blue);background:rgba(255,255,255,.25)}
+.stamp img{width:100%;display:block;pointer-events:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi .v{font-size:30px;font-weight:800;color:var(--navy)}.kpi .l{color:var(--mut);font-size:13px;font-weight:600}
+canvas.chart{width:100%;height:260px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px}
+.recent{list-style:none;margin:0;padding:0}.recent li{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.recent .when{margin-left:auto;color:var(--mut);white-space:nowrap;font-size:13px}
+footer{max-width:1180px;margin:auto;padding:10px 16px 110px;color:var(--mut);font-size:14px;line-height:1.6}
+.bnav{display:none}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.hidden{display:none!important}
+@media(max-width:860px){
+ nav.tabs{display:none}.grid2,.grid3{grid-template-columns:1fr}
+ .a4{padding:26px 20px;min-height:560px;font-size:13.5px}
+ .bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+ .bnav button{border:0;background:none;font-size:10.5px;font-weight:700;color:var(--mut);padding:6px 1px;border-radius:10px}
+ .bnav button.on{color:var(--blue);background:#EAF3FF}.bnav .bi{display:block;font-size:19px}
+ main{padding-bottom:30px}footer{padding-bottom:96px}
+ #chainlysso-chip [data-sso-name]{max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+}
+@media print{body>*{display:none!important}#printArea{display:block!important}.a4{box-shadow:none;max-width:none;min-height:auto;padding:0}}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+<a class="logo" href="#" onclick="go('home');return false"><span class="mark">CD</span>ChainlyDocs</a>
+<nav class="tabs" id="tabs"></nav>
+<span class="spacer"></span>
+<button class="lang" id="langBtn" onclick="toggleLang()">EN</button>
+<span id="chainlysso-chip"></span>
+</div></header>
+
+<main>
+<section class="view on" id="v-home">
+ <div class="hero">
+  <h1 data-t="heroT">Surat, PDF, dan tanda tangan dalam satu tempat.</h1>
+  <p data-t="heroS">Buat surat resmi dari template, ekstrak teks dan halaman PDF, gabung dan pisah file, lalu tanda tangani dokumen secara digital. Terhubung dengan akun ChainlySSO kamu.</p>
+  <span class="priv">🔒 <span data-t="priv">100% diproses di browser — file tidak pernah diunggah ke server</span></span>
+ </div>
+ <div class="tools" id="toolGrid"></div>
+ <div class="card" style="margin-top:16px">
+  <h2 data-t="recentT">Dokumen terakhir</h2>
+  <p class="sub" data-t="recentS">Aktivitas dokumenmu di perangkat ini, tersimpan per akun ChainlySSO.</p>
+  <ul class="recent" id="recentHome"></ul>
+ </div>
+</section>
+
+<section class="view" id="v-surat">
+ <div class="card">
+  <h2>✉️ <span data-t="letterT">Pembuatan Surat</span></h2>
+  <p class="sub" data-t="letterS">Pilih template, isi formulir, pratinjau A4 berubah langsung. Ekspor PDF, salin teks, atau unduh .doc.</p>
+  <div class="tplgrid" id="tplGrid"></div>
+ </div>
+ <div class="grid2">
+  <div class="card">
+   <h3 data-t="kopT">Kop Surat</h3>
+   <div class="grid2">
+    <div><label data-t="fIni">Inisial logo</label><input type="text" id="kopIni" maxlength="3" value="CD"></div>
+    <div><label data-t="fInst">Nama instansi / perusahaan</label><input type="text" id="kopInst" value="Chainly Studio"></div>
+   </div>
+   <label data-t="fAddr">Alamat instansi</label><input type="text" id="kopAddr" value="Jl. Contoh Raya No. 1, Jakarta">
+   <label data-t="fContact">Kontak (opsional)</label><input type="text" id="kopContact" placeholder="Telepon / email instansi">
+   <h3 style="margin-top:20px" data-t="detailT">Isi Surat</h3>
+   <div id="letterFields"></div>
+   <label><input type="checkbox" id="useSig" style="width:auto"> <span data-t="useSig">Sertakan tanda tangan tersimpan</span></label>
+   <div class="btnrow">
+    <button class="btn" onclick="printLetter()" data-t="bPdf">Ekspor PDF</button>
+    <button class="btn ghost" onclick="copyLetter()" data-t="bCopy">Salin teks</button>
+    <button class="btn ghost" onclick="downloadDoc()" data-t="bDoc">Unduh .doc</button>
+    <button class="btn ghost" onclick="saveDraft()" data-t="bDraft">Simpan draf</button>
+   </div>
+   <h3 style="margin-top:20px" data-t="draftT">Draf tersimpan</h3>
+   <ul class="filelist" id="draftList"></ul>
+  </div>
+  <div class="card">
+   <h3 data-t="prevT">Pratinjau A4</h3>
+   <div class="a4wrap"><div class="a4" id="letterPreview"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-extract">
+ <div class="card">
+  <h2>🔎 <span data-t="extT">Ekstrak PDF</span></h2>
+  <p class="sub" data-t="extS">Ambil teks per halaman, ekstrak halaman tertentu jadi PDF baru, keluarkan gambar, dan lihat metadata. Semua lokal di browser.</p>
+  <div class="drop" id="extDrop"><b data-t="dropPdf">Seret PDF ke sini atau klik untuk memilih</b><br><span data-t="dropNote">File tidak diunggah ke mana pun.</span>
+   <input type="file" id="extFile" accept="application/pdf" class="hidden"></div>
+  <div id="extInfo" style="margin-top:14px"></div>
+  <div class="grid2">
+   <div><label data-t="fRange">Rentang halaman (mis. 1-3,5)</label><input type="text" id="extRange" placeholder="1-3,5"></div>
+   <div><label>&nbsp;</label><div class="btnrow" style="margin:0">
+    <button class="btn" onclick="extractPages()" data-t="bExtPages">Ekstrak halaman</button>
+    <button class="btn ghost" onclick="extractImages()" data-t="bExtImg">Ekstrak gambar</button>
+    <button class="btn ghost" onclick="downloadTxt()" data-t="bTxt">Unduh .txt</button>
+   </div></div>
+  </div>
+  <label data-t="fText">Teks hasil ekstraksi</label>
+  <textarea id="extText" rows="14" readonly placeholder="…"></textarea>
+ </div>
+</section>
+
+<section class="view" id="v-merge">
+ <div class="card">
+  <h2>🧩 <span data-t="mergeT">Gabung &amp; Pisah File</span></h2>
+  <p class="sub" data-t="mergeS">Gabung banyak PDF, ubah gambar jadi PDF, pisah halaman, putar, beri nomor halaman dan watermark.</p>
+  <h3 data-t="mPdf">Gabung PDF</h3>
+  <div class="drop" id="mergeDrop"><b data-t="dropMany">Seret beberapa PDF ke sini atau klik untuk memilih</b>
+   <input type="file" id="mergeFiles" accept="application/pdf" multiple class="hidden"></div>
+  <ul class="filelist" id="mergeList"></ul>
+  <div class="btnrow"><button class="btn" onclick="mergePdfs()" data-t="bMerge">Gabung jadi satu PDF</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <h3 data-t="mImg">Gambar jadi PDF</h3>
+  <div class="drop" id="imgDrop"><b data-t="dropImg">Seret gambar JPG/PNG ke sini atau klik untuk memilih</b>
+   <input type="file" id="imgFiles" accept="image/*" multiple class="hidden"></div>
+  <ul class="filelist" id="imgList"></ul>
+  <div class="btnrow"><button class="btn" onclick="imagesToPdf()" data-t="bImgPdf">Buat PDF dari gambar</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <h3 data-t="mTools">Pisah, putar, nomor halaman, watermark</h3>
+  <div class="drop" id="toolDrop"><b data-t="dropOne">Seret satu PDF ke sini atau klik untuk memilih</b>
+   <input type="file" id="toolFile" accept="application/pdf" class="hidden"></div>
+  <div id="toolInfo" style="margin:10px 0"></div>
+  <div class="grid3">
+   <div><label data-t="fSplit">Rentang pisah (mis. 2-4)</label><input type="text" id="splitRange" placeholder="2-4"></div>
+   <div><label data-t="fWm">Teks watermark</label><input type="text" id="wmText" placeholder="RAHASIA / DRAFT"></div>
+   <div><label data-t="fRotate">Putar halaman</label><select id="rotDeg"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+  </div>
+  <div class="btnrow">
+   <button class="btn" onclick="splitPdf()" data-t="bSplit">Pisah PDF</button>
+   <button class="btn ghost" onclick="rotatePdf()" data-t="bRotate">Putar</button>
+   <button class="btn ghost" onclick="pageNumbers()" data-t="bNums">Nomor halaman</button>
+   <button class="btn ghost" onclick="watermarkPdf()" data-t="bWm">Watermark</button>
+  </div>
+  <p class="note" style="margin-top:16px" data-t="compressNote">Soal kompres: PDF hasil gabungan ditulis ulang tanpa metadata berlebih sehingga sering lebih kecil, tetapi kompresi gambar di dalam PDF tidak dilakukan di browser. Untuk file sangat besar, pisah per bab agar ringan dibagikan.</p>
+ </div>
+</section>
+
+<section class="view" id="v-ttd">
+ <div class="card">
+  <h2>✍️ <span data-t="sigT">Tanda Tangan Digital</span></h2>
+  <p class="sub" data-t="sigS">Gambar dengan mouse atau sentuhan, unggah gambar tanda tangan, atau ketik nama dengan font tulisan tangan. Simpan sebagai profil, lalu tempel ke PDF atau surat.</p>
+  <p class="note" data-t="sigLegal">Catatan jujur: ini tanda tangan elektronik visual (gambar tanda tangan di atas dokumen). Bukan tanda tangan digital tersertifikasi PSrE dan tidak memakai sertifikat kriptografi.</p>
+  <div class="grid2">
+   <div>
+    <label data-t="fDraw">Gambar di sini</label>
+    <canvas class="sigcanvas" id="sigCanvas" width="640" height="300"></canvas>
+    <div class="grid3">
+     <div><label data-t="fColor">Warna pena</label><input type="color" id="penColor" value="#0A2A6B"></div>
+     <div><label data-t="fSize">Ukuran pena</label><input type="number" id="penSize" value="3" min="1" max="10"></div>
+     <div><label>&nbsp;</label><div class="btnrow" style="margin:0">
+      <button class="mini" onclick="sigUndo()" data-t="bUndo">Urungkan</button>
+      <button class="mini" onclick="sigClear()" data-t="bClear">Bersihkan</button></div></div>
+    </div>
+    <label data-t="fUploadSig">Atau unggah gambar tanda tangan (PNG transparan terbaik)</label>
+    <input type="file" id="sigUpload" accept="image/*">
+    <label data-t="fTypeSig">Atau ketik nama</label>
+    <div class="grid2">
+     <input type="text" id="sigName" placeholder="Nama lengkap">
+     <select id="sigFont">
+      <option value="'Great Vibes',cursive">Great Vibes</option>
+      <option value="'Dancing Script',cursive">Dancing Script</option>
+      <option value="'Alex Brush',cursive">Alex Brush</option>
+     </select>
+    </div>
+    <div class="btnrow">
+     <button class="btn ghost" onclick="typeSignature()" data-t="bType">Buat dari teks</button>
+     <button class="btn" onclick="saveSignature()" data-t="bSaveSig">Simpan tanda tangan</button>
+     <button class="btn ghost" onclick="downloadSignature()" data-t="bDlSig">Unduh PNG</button>
+    </div>
+   </div>
+   <div>
+    <label data-t="fSavedSig">Tanda tangan tersimpan</label>
+    <div class="a4wrap" style="min-height:150px;display:grid;place-items:center">
+      <img id="savedSigImg" alt="" style="max-width:90%;max-height:150px">
+      <span id="noSig" class="sub" style="margin:0" data-t="noSig">Belum ada tanda tangan tersimpan.</span>
+    </div>
+    <label data-t="fStampPdf">Tempel ke PDF: pilih file</label>
+    <input type="file" id="stampFile" accept="application/pdf">
+    <div class="grid3">
+     <div><label data-t="fPage">Halaman</label><input type="number" id="stampPage" value="1" min="1"></div>
+     <div><label data-t="fSigW">Lebar TTD (px)</label><input type="number" id="stampW" value="170" min="60" max="420"></div>
+     <div><label>&nbsp;</label><button class="btn ghost" onclick="renderStampPage()" data-t="bShowPage">Tampilkan halaman</button></div>
+    </div>
+    <label><input type="checkbox" id="stampMeta" checked style="width:auto"> <span data-t="stampMeta">Sertakan nama dan tanggal di bawah tanda tangan</span></label>
+    <p class="sub" data-t="stampHint">Klik pada halaman untuk menempatkan tanda tangan, seret untuk menggeser.</p>
+    <div class="stampwrap" id="stampWrap"></div>
+    <div class="btnrow"><button class="btn" onclick="applyStamp()" data-t="bStamp">Terapkan &amp; unduh PDF bertanda tangan</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-dashboard">
+ <div class="card">
+  <h2>📈 <span data-t="dashT">Dashboard Grafik</span></h2>
+  <p class="sub" data-t="dashS">Aktivitas dokumenmu di perangkat ini. Data asli dari pemakaianmu, bukan contoh.</p>
+  <div class="btnrow" style="margin:0 0 14px">
+   <button class="mini" id="range7" onclick="setRange(7)">7 hari</button>
+   <button class="mini" id="range30" onclick="setRange(30)">30 hari</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <h3 data-t="lineT">Dokumen dibuat per hari</h3>
+  <canvas class="chart" id="lineChart"></canvas>
+  <div class="grid2" style="margin-top:10px">
+   <div><h3 data-t="donutT">Per jenis alat</h3><canvas class="chart" id="donutChart" style="height:240px"></canvas><div class="legend" id="donutLegend"></div></div>
+   <div><h3 data-t="recentT2">Dokumen terakhir</h3><ul class="recent" id="recentDash"></ul></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <b style="color:var(--navy)">ChainlyDocs</b> — <span data-t="foot">bagian dari ekosistem Chainly. Semua file diproses lokal di browser dan tidak diunggah ke server. Draf, tanda tangan, dan statistik tersimpan per akun ChainlySSO di perangkat ini. Tanda tangan bersifat visual, bukan sertifikat digital PSrE.</span><br>
+ <a href="/ecosystem/">Ekosistem Chainly</a> · <a href="/chainlyid/">Portal ChainlySSO</a> · <a href="/">Portofolio</a>
+</footer>
+<nav class="bnav" id="bnav"></nav>
+<div id="printArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="/chainlyid/chainlysso.js" data-app="chainlydocs" data-app-name="ChainlyDocs" defer></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let LANG=localStorage.getItem("chainlydocs.lang")||"id";
+const T={
+id:{navHome:"Beranda",navSurat:"Surat",navExtract:"Ekstrak PDF",navMerge:"Gabung File",navTtd:"TTD Digital",navDash:"Dashboard",
+heroT:"Surat, PDF, dan tanda tangan dalam satu tempat.",heroS:"Buat surat resmi dari template, ekstrak teks dan halaman PDF, gabung dan pisah file, lalu tanda tangani dokumen secara digital. Terhubung dengan akun ChainlySSO kamu.",
+priv:"100% diproses di browser — file tidak pernah diunggah ke server",recentT:"Dokumen terakhir",recentS:"Aktivitas dokumenmu di perangkat ini, tersimpan per akun ChainlySSO.",
+letterT:"Pembuatan Surat",letterS:"Pilih template, isi formulir, pratinjau A4 berubah langsung. Ekspor PDF, salin teks, atau unduh .doc.",kopT:"Kop Surat",fIni:"Inisial logo",fInst:"Nama instansi / perusahaan",fAddr:"Alamat instansi",fContact:"Kontak (opsional)",detailT:"Isi Surat",useSig:"Sertakan tanda tangan tersimpan",bPdf:"Ekspor PDF",bCopy:"Salin teks",bDoc:"Unduh .doc",bDraft:"Simpan draf",draftT:"Draf tersimpan",prevT:"Pratinjau A4",
+extT:"Ekstrak PDF",extS:"Ambil teks per halaman, ekstrak halaman tertentu jadi PDF baru, keluarkan gambar, dan lihat metadata. Semua lokal di browser.",dropPdf:"Seret PDF ke sini atau klik untuk memilih",dropNote:"File tidak diunggah ke mana pun.",fRange:"Rentang halaman (mis. 1-3,5)",bExtPages:"Ekstrak halaman",bExtImg:"Ekstrak gambar",bTxt:"Unduh .txt",fText:"Teks hasil ekstraksi",
+mergeT:"Gabung & Pisah File",mergeS:"Gabung banyak PDF, ubah gambar jadi PDF, pisah halaman, putar, beri nomor halaman dan watermark.",mPdf:"Gabung PDF",dropMany:"Seret beberapa PDF ke sini atau klik untuk memilih",bMerge:"Gabung jadi satu PDF",mImg:"Gambar jadi PDF",dropImg:"Seret gambar JPG/PNG ke sini atau klik untuk memilih",bImgPdf:"Buat PDF dari gambar",mTools:"Pisah, putar, nomor halaman, watermark",dropOne:"Seret satu PDF ke sini atau klik untuk memilih",fSplit:"Rentang pisah (mis. 2-4)",fWm:"Teks watermark",fRotate:"Putar halaman",bSplit:"Pisah PDF",bRotate:"Putar",bNums:"Nomor halaman",bWm:"Watermark",
+compressNote:"Soal kompres: PDF hasil gabungan ditulis ulang tanpa metadata berlebih sehingga sering lebih kecil, tetapi kompresi gambar di dalam PDF tidak dilakukan di browser. Untuk file sangat besar, pisah per bab agar ringan dibagikan.",
+sigT:"Tanda Tangan Digital",sigS:"Gambar dengan mouse atau sentuhan, unggah gambar tanda tangan, atau ketik nama dengan font tulisan tangan. Simpan sebagai profil, lalu tempel ke PDF atau surat.",
+sigLegal:"Catatan jujur: ini tanda tangan elektronik visual (gambar tanda tangan di atas dokumen). Bukan tanda tangan digital tersertifikasi PSrE dan tidak memakai sertifikat kriptografi.",
+fDraw:"Gambar di sini",fColor:"Warna pena",fSize:"Ukuran pena",bUndo:"Urungkan",bClear:"Bersihkan",fUploadSig:"Atau unggah gambar tanda tangan (PNG transparan terbaik)",fTypeSig:"Atau ketik nama",bType:"Buat dari teks",bSaveSig:"Simpan tanda tangan",bDlSig:"Unduh PNG",fSavedSig:"Tanda tangan tersimpan",noSig:"Belum ada tanda tangan tersimpan.",fStampPdf:"Tempel ke PDF: pilih file",fPage:"Halaman",fSigW:"Lebar TTD (px)",bShowPage:"Tampilkan halaman",stampMeta:"Sertakan nama dan tanggal di bawah tanda tangan",stampHint:"Klik pada halaman untuk menempatkan tanda tangan, seret untuk menggeser.",bStamp:"Terapkan & unduh PDF bertanda tangan",
+dashT:"Dashboard Grafik",dashS:"Aktivitas dokumenmu di perangkat ini. Data asli dari pemakaianmu, bukan contoh.",lineT:"Dokumen dibuat per hari",donutT:"Per jenis alat",recentT2:"Dokumen terakhir",
+foot:"bagian dari ekosistem Chainly. Semua file diproses lokal di browser dan tidak diunggah ke server. Draf, tanda tangan, dan statistik tersimpan per akun ChainlySSO di perangkat ini. Tanda tangan bersifat visual, bukan sertifikat digital PSrE.",
+toolSurat:["✉️","Pembuatan Surat","8 template surat resmi dengan kop, nomor otomatis, pratinjau A4, ekspor PDF dan .doc."],
+toolExtract:["🔎","Ekstrak PDF","Teks per halaman, ekstrak halaman dan gambar, metadata, unduh .txt."],
+toolMerge:["🧩","Gabung & Pisah","Gabung PDF, gambar jadi PDF, pisah, putar, nomor halaman, watermark."],
+toolTtd:["✍️","TTD Digital","Gambar, unggah, atau ketik tanda tangan, lalu tempel ke PDF dan surat."],
+toolDash:["📈","Dashboard Grafik","Grafik garis dokumen per hari, donat per alat, dan riwayat terakhir."],
+emptyRecent:"Belum ada aktivitas. Buat surat atau proses PDF pertamamu.",emptyDraft:"Belum ada draf.",load:"Buka",del:"Hapus",
+saved:"Tersimpan.",copied:"Teks surat disalin.",needPdf:"Pilih file PDF dulu.",needLib:"Pustaka PDF belum termuat. Periksa koneksi lalu muat ulang halaman.",
+done:"Selesai, file diunduh.",rangeBad:"Rentang halaman tidak valid.",noSigSaved:"Simpan tanda tangan dulu di menu TTD Digital.",noImg:"Tidak ada gambar yang ditemukan di PDF ini."},
+en:{navHome:"Home",navSurat:"Letters",navExtract:"Extract PDF",navMerge:"Merge Files",navTtd:"E-Signature",navDash:"Dashboard",
+heroT:"Letters, PDFs, and signatures in one place.",heroS:"Create official letters from templates, extract PDF text and pages, merge and split files, and sign documents digitally. Connected to your ChainlySSO account.",
+priv:"100% processed in your browser — files are never uploaded to a server",recentT:"Recent documents",recentS:"Your document activity on this device, stored per ChainlySSO account.",
+letterT:"Letter Maker",letterS:"Pick a template, fill the form, the A4 preview updates live. Export PDF, copy text, or download .doc.",kopT:"Letterhead",fIni:"Logo initials",fInst:"Institution / company name",fAddr:"Institution address",fContact:"Contact (optional)",detailT:"Letter Details",useSig:"Include saved signature",bPdf:"Export PDF",bCopy:"Copy text",bDoc:"Download .doc",bDraft:"Save draft",draftT:"Saved drafts",prevT:"A4 Preview",
+extT:"Extract PDF",extS:"Get text per page, extract selected pages into a new PDF, pull out images, and view metadata. All local in your browser.",dropPdf:"Drag a PDF here or click to choose",dropNote:"The file is not uploaded anywhere.",fRange:"Page range (e.g. 1-3,5)",bExtPages:"Extract pages",bExtImg:"Extract images",bTxt:"Download .txt",fText:"Extracted text",
+mergeT:"Merge & Split Files",mergeS:"Merge many PDFs, turn images into a PDF, split pages, rotate, add page numbers and watermarks.",mPdf:"Merge PDFs",dropMany:"Drag several PDFs here or click to choose",bMerge:"Merge into one PDF",mImg:"Images to PDF",dropImg:"Drag JPG/PNG images here or click to choose",bImgPdf:"Create PDF from images",mTools:"Split, rotate, page numbers, watermark",dropOne:"Drag one PDF here or click to choose",fSplit:"Split range (e.g. 2-4)",fWm:"Watermark text",fRotate:"Rotate pages",bSplit:"Split PDF",bRotate:"Rotate",bNums:"Page numbers",bWm:"Watermark",
+compressNote:"About compression: merged PDFs are rewritten without excess metadata so they are often smaller, but image compression inside PDFs is not done in the browser. For very large files, split by chapter to share more easily.",
+sigT:"Digital Signature",sigS:"Draw with mouse or touch, upload a signature image, or type your name in a handwriting font. Save it as a profile, then stamp it onto PDFs or letters.",
+sigLegal:"Honest note: this is a visual electronic signature (a signature image on the document). It is not a certified PSrE digital signature and uses no cryptographic certificate.",
+fDraw:"Draw here",fColor:"Pen color",fSize:"Pen size",bUndo:"Undo",bClear:"Clear",fUploadSig:"Or upload a signature image (transparent PNG works best)",fTypeSig:"Or type your name",bType:"Create from text",bSaveSig:"Save signature",bDlSig:"Download PNG",fSavedSig:"Saved signature",noSig:"No saved signature yet.",fStampPdf:"Stamp onto PDF: choose file",fPage:"Page",fSigW:"Signature width (px)",bShowPage:"Show page",stampMeta:"Include name and date under the signature",stampHint:"Click on the page to place the signature, drag to move it.",bStamp:"Apply & download signed PDF",
+dashT:"Chart Dashboard",dashS:"Your document activity on this device. Real data from your usage, not a sample.",lineT:"Documents created per day",donutT:"By tool type",recentT2:"Recent documents",
+foot:"part of the Chainly ecosystem. All files are processed locally in your browser and never uploaded to a server. Drafts, signature, and statistics are stored per ChainlySSO account on this device. The signature is visual, not a PSrE digital certificate.",
+toolSurat:["✉️","Letter Maker","8 official letter templates with letterhead, auto numbering, A4 preview, PDF and .doc export."],
+toolExtract:["🔎","Extract PDF","Text per page, extract pages and images, metadata, download .txt."],
+toolMerge:["🧩","Merge & Split","Merge PDFs, images to PDF, split, rotate, page numbers, watermark."],
+toolTtd:["✍️","E-Signature","Draw, upload, or type a signature, then stamp it onto PDFs and letters."],
+toolDash:["📈","Chart Dashboard","Line chart of documents per day, donut by tool, and recent history."],
+emptyRecent:"No activity yet. Create your first letter or process a PDF.",emptyDraft:"No drafts yet.",load:"Open",del:"Delete",
+saved:"Saved.",copied:"Letter text copied.",needPdf:"Choose a PDF file first.",needLib:"PDF library not loaded yet. Check your connection and reload.",
+done:"Done, file downloaded.",rangeBad:"Invalid page range.",noSigSaved:"Save a signature first in the E-Signature menu.",noImg:"No images found in this PDF."}};
+const t=k=>(T[LANG]&&T[LANG][k])||T.id[k]||k;
+function toast(msg){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const fmtSize=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
+const todayISO=()=>new Date().toISOString().slice(0,10);
+function fmtDateID(iso){if(!iso)return"";const d=new Date(iso+"T00:00:00");return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}
+
+/* ---------- state per SSO account ---------- */
+let account="guest", ssoName="";
+function storeKey(){return "chainlydocs:"+account}
+let S={drafts:[],activity:[],signature:null,sigName:"",kop:null,seq:0};
+function loadState(){try{S=Object.assign({drafts:[],activity:[],signature:null,sigName:"",kop:null,seq:0},JSON.parse(localStorage.getItem(storeKey())||"{}"))}catch(e){}}
+function saveState(){try{localStorage.setItem(storeKey(),JSON.stringify(S))}catch(e){toast("Penyimpanan browser penuh.")}}
+function logActivity(type,title){S.activity.unshift({ts:Date.now(),type,title});S.activity=S.activity.slice(0,300);saveState();renderRecent()}
+function onSso(detail){
+  const u=detail&&(detail.user||detail.account||detail);
+  const email=u&&(u.email||u.username);
+  account=email?String(email).toLowerCase():"guest";
+  ssoName=(u&&u.name)||"";
+  loadState();applyKop();renderDrafts();renderRecent();renderSavedSig();renderLetter();
+  const nameEl=$("#sigName");if(nameEl&&!nameEl.value&&ssoName)nameEl.value=ssoName;
+}
+function initSso(){
+  loadState();
+  if(window.ChainlySSO){try{window.ChainlySSO.renderChip($("#chainlysso-chip"));window.ChainlySSO.onChange(onSso);
+    const cur=window.ChainlySSO.current&&window.ChainlySSO.current();if(cur)onSso(cur);}catch(e){}}
+  document.addEventListener("chainlysso:change",e=>onSso(e.detail));
+}
+
+/* ---------- navigation & i18n ---------- */
+const VIEWS=[["home","🏠","navHome"],["surat","✉️","navSurat"],["extract","🔎","navExtract"],["merge","🧩","navMerge"],["ttd","✍️","navTtd"],["dashboard","📈","navDash"]];
+let curView="home";
+function go(v){curView=v;VIEWS.forEach(([id])=>$("#v-"+id).classList.toggle("on",id===v));
+  $$("#tabs button,#bnav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="dashboard")renderDashboard();window.scrollTo({top:0,behavior:"smooth"})}
+function renderNav(){
+  $("#tabs").innerHTML=VIEWS.map(([id,ic,k])=>`<button data-v="${id}" onclick="go('${id}')">${t(k)}</button>`).join("");
+  $("#bnav").innerHTML=VIEWS.map(([id,ic,k])=>`<button data-v="${id}" onclick="go('${id}')"><span class="bi">${ic}</span>${t(k)}</button>`).join("");
+  const tools=[["surat","toolSurat"],["extract","toolExtract"],["merge","toolMerge"],["ttd","toolTtd"],["dashboard","toolDash"]];
+  $("#toolGrid").innerHTML=tools.map(([v,k])=>{const[ic,title,desc]=t(k);return `<button class="tool" onclick="go('${v}')"><div class="ic">${ic}</div><h3>${title}</h3><p>${desc}</p></button>`}).join("");
+  $$("#tabs button,#bnav button").forEach(b=>b.classList.toggle("on",b.dataset.v===curView));
+}
+function applyLang(){document.documentElement.lang=LANG;$("#langBtn").textContent=LANG==="id"?"EN":"ID";
+  $$("[data-t]").forEach(el=>{const v=t(el.dataset.t);if(typeof v==="string")el.textContent=v});
+  renderNav();renderTplGrid();renderLetter();renderRecent();if(curView==="dashboard")renderDashboard()}
+function toggleLang(){LANG=LANG==="id"?"en":"id";localStorage.setItem("chainlydocs.lang",LANG);applyLang()}
+
+/* ---------- letter templates ---------- */
+const F=(id,label,type="text",def="")=>({id,label,type,def});
+const COMMON=[F("kota","Kota","text","Jakarta"),F("tanggal","Tanggal surat","date",todayISO()),F("nomor","Nomor surat (kosong = otomatis)"),F("lampiran","Lampiran","text","-"),F("perihal","Perihal"),F("penerima","Kepada (nama/jabatan)"),F("alamatPenerima","Alamat penerima"),F("pengirim","Nama pengirim"),F("jabatan","Jabatan pengirim")];
+const TEMPLATES=[
+{id:"lamaran",name:"Surat Lamaran Kerja",perihal:"Lamaran Pekerjaan",extra:[F("posisi","Posisi yang dilamar"),F("perusahaan","Nama perusahaan"),F("keahlian","Keahlian utama"),F("pengalaman","Pengalaman singkat")],
+ body:f=>[`Dengan hormat,`,`Berdasarkan informasi lowongan yang saya terima, saya bermaksud mengajukan lamaran untuk posisi ${f.posisi||"yang Bapak/Ibu buka"} di ${f.perusahaan||"perusahaan Bapak/Ibu"}.`,`Saya memiliki keahlian di bidang ${f.keahlian||"yang relevan dengan posisi tersebut"}. ${f.pengalaman||"Pengalaman saya sebelumnya membentuk saya menjadi pribadi yang disiplin, cepat belajar, dan mampu bekerja dalam tim."}`,`Besar harapan saya untuk dapat mengikuti tahap seleksi berikutnya dan menjelaskan kualifikasi saya secara langsung. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.`]},
+{id:"izin",name:"Surat Izin Tidak Masuk",perihal:"Permohonan Izin Tidak Masuk",extra:[F("alasan","Alasan izin"),F("mulai","Tanggal mulai","date",todayISO()),F("selesai","Tanggal selesai","date",todayISO())],
+ body:f=>[`Dengan hormat,`,`Saya yang bertanda tangan di bawah ini bermaksud mengajukan izin untuk tidak masuk pada tanggal ${fmtDateID(f.mulai)} sampai dengan ${fmtDateID(f.selesai)} dikarenakan ${f.alasan||"keperluan keluarga yang tidak dapat ditinggalkan"}.`,`Selama masa izin tersebut, pekerjaan yang menjadi tanggung jawab saya akan saya selesaikan sebelum dan sesudah masa izin, serta saya tetap dapat dihubungi apabila ada hal mendesak.`,`Demikian surat izin ini saya sampaikan. Atas pengertian Bapak/Ibu, saya ucapkan terima kasih.`]},
+{id:"keterangan",name:"Surat Keterangan",perihal:"Surat Keterangan",extra:[F("namaSubjek","Nama yang diterangkan"),F("keperluan","Keperluan keterangan"),F("keterangan","Isi keterangan")],
+ body:f=>[`Dengan hormat,`,`Yang bertanda tangan di bawah ini menerangkan bahwa ${f.namaSubjek||"nama tersebut"} adalah benar ${f.keterangan||"tercatat pada instansi kami"}.`,`Surat keterangan ini dibuat untuk keperluan ${f.keperluan||"sebagaimana mestinya"} dan dapat dipergunakan sebagaimana mestinya.`,`Demikian surat keterangan ini kami buat dengan sebenar-benarnya.`]},
+{id:"kuasa",name:"Surat Kuasa",perihal:"Surat Kuasa",extra:[F("penerimaKuasa","Nama penerima kuasa"),F("keperluan","Keperluan kuasa"),F("instansiTujuan","Instansi tujuan")],
+ body:f=>[`Dengan hormat,`,`Saya yang bertanda tangan di bawah ini memberikan kuasa kepada ${f.penerimaKuasa||"penerima kuasa"} untuk ${f.keperluan||"mengurus keperluan administrasi"} pada ${f.instansiTujuan||"instansi terkait"} atas nama saya.`,`Segala tindakan yang dilakukan penerima kuasa dalam batas kuasa ini menjadi tanggung jawab saya sebagai pemberi kuasa.`,`Demikian surat kuasa ini dibuat untuk dipergunakan sebagaimana mestinya.`]},
+{id:"undangan",name:"Surat Undangan",perihal:"Undangan",extra:[F("acara","Nama acara"),F("tglAcara","Tanggal acara","date",todayISO()),F("waktu","Waktu","text","09.00 WIB"),F("tempat","Tempat"),F("agenda","Agenda")],
+ body:f=>[`Dengan hormat,`,`Kami mengundang Bapak/Ibu untuk menghadiri acara ${f.acara||"yang kami selenggarakan"} yang akan dilaksanakan pada ${fmtDateID(f.tglAcara)} pukul ${f.waktu||"09.00 WIB"} bertempat di ${f.tempat||"tempat yang telah ditentukan"}.`,`Adapun agenda acara adalah ${f.agenda||"sebagaimana terlampir"}. Kehadiran Bapak/Ibu sangat kami harapkan demi kelancaran acara tersebut.`,`Demikian undangan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.`]},
+{id:"resign",name:"Surat Pengunduran Diri",perihal:"Pengunduran Diri",extra:[F("posisi","Posisi saat ini"),F("tglEfektif","Tanggal efektif","date",todayISO()),F("alasan","Alasan (opsional)")],
+ body:f=>[`Dengan hormat,`,`Melalui surat ini, saya bermaksud mengajukan pengunduran diri dari posisi ${f.posisi||"saya saat ini"}, efektif per tanggal ${fmtDateID(f.tglEfektif)}.${f.alasan?" Adapun alasan pengunduran diri ini adalah "+f.alasan+".":""}`,`Saya mengucapkan terima kasih atas kesempatan, bimbingan, dan pengalaman berharga yang telah diberikan selama saya bekerja. Saya berkomitmen menyelesaikan serah terima pekerjaan dengan sebaik-baiknya.`,`Demikian surat pengunduran diri ini saya sampaikan. Mohon maaf atas segala kekurangan selama saya bertugas.`]},
+{id:"penawaran",name:"Surat Penawaran",perihal:"Penawaran Kerja Sama",extra:[F("produk","Produk / layanan"),F("harga","Harga penawaran"),F("masaBerlaku","Masa berlaku"),F("keunggulan","Keunggulan")],
+ body:f=>[`Dengan hormat,`,`Kami bermaksud menawarkan ${f.produk||"produk/layanan kami"} kepada Bapak/Ibu dengan harga penawaran ${f.harga||"sebagaimana terlampir"}${f.masaBerlaku?", berlaku selama "+f.masaBerlaku:""}.`,`Keunggulan penawaran kami antara lain ${f.keunggulan||"kualitas terjamin, harga kompetitif, dan dukungan purna jual yang responsif"}.`,`Kami berharap penawaran ini dapat menjadi awal kerja sama yang saling menguntungkan. Atas perhatian Bapak/Ibu, kami ucapkan terima kasih.`]},
+{id:"beritaacara",name:"Berita Acara",perihal:"Berita Acara",extra:[F("kegiatan","Kegiatan"),F("tempat","Tempat"),F("peserta","Peserta / pihak terkait"),F("hasil","Hasil / keputusan")],
+ body:f=>[`Pada hari ini, ${fmtDateID(f.tanggal)}, bertempat di ${f.tempat||"tempat pelaksanaan"}, telah dilaksanakan ${f.kegiatan||"kegiatan"} yang dihadiri oleh ${f.peserta||"pihak-pihak terkait"}.`,`Adapun hasil kegiatan tersebut adalah sebagai berikut: ${f.hasil||"seluruh rangkaian kegiatan berjalan dengan lancar dan disepakati bersama"}.`,`Demikian berita acara ini dibuat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya.`]},
+];
+let curTpl=TEMPLATES[0];
+function renderTplGrid(){$("#tplGrid").innerHTML=TEMPLATES.map(tp=>`<button class="tpl ${tp.id===curTpl.id?"on":""}" onclick="pickTpl('${tp.id}')">${esc(tp.name)}</button>`).join("")}
+function pickTpl(id){curTpl=TEMPLATES.find(x=>x.id===id);renderTplGrid();renderLetterFields();renderLetter()}
+function letterValues(){const v={};$$("#letterFields [data-f]").forEach(el=>v[el.dataset.f]=el.value);
+  v.kopIni=$("#kopIni").value;v.kopInst=$("#kopInst").value;v.kopAddr=$("#kopAddr").value;v.kopContact=$("#kopContact").value;return v}
+function renderLetterFields(){
+  const fields=[...COMMON.slice(0,2),...curTpl.extra,...COMMON.slice(2)];
+  $("#letterFields").innerHTML=fields.map(f=>{
+    let def=f.def||"";
+    if(f.id==="perihal")def=curTpl.perihal;
+    if(f.id==="pengirim"&&ssoName)def=ssoName;
+    return `<label>${esc(f.label)}</label><input type="${f.type}" data-f="${f.id}" value="${esc(def)}" oninput="renderLetter()">`}).join("");
+}
+function autoNomor(f){const d=f.tanggal?new Date(f.tanggal+"T00:00:00"):new Date();
+  const rom=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][d.getMonth()];
+  return `${String((S.seq||0)+1).padStart(3,"0")}/CD/${rom}/${d.getFullYear()}`}
+function letterHTML(){
+  const f=letterValues();const nomor=f.nomor||autoNomor(f);
+  const paras=curTpl.body(f).map(p=>`<p>${esc(p)}</p>`).join("");
+  const sig=($("#useSig").checked&&S.signature)?`<img src="${S.signature}" alt="tanda tangan">`:`<div style="height:74px"></div>`;
+  return `<div class="kop"><div class="ini">${esc(f.kopIni||"CD")}</div><div><h4>${esc(f.kopInst||"Instansi")}</h4><p>${esc(f.kopAddr||"")}${f.kopContact?" · "+esc(f.kopContact):""}</p></div></div>
+  <div style="text-align:right">${esc(f.kota||"")}, ${esc(fmtDateID(f.tanggal))}</div>
+  <div class="meta">Nomor&nbsp;&nbsp;&nbsp;: ${esc(nomor)}<br>Lampiran : ${esc(f.lampiran||"-")}<br>Perihal&nbsp;&nbsp;: <b>${esc(f.perihal||curTpl.perihal)}</b></div>
+  <p>Kepada Yth.<br><b>${esc(f.penerima||"Bapak/Ibu Pimpinan")}</b>${f.alamatPenerima?"<br>"+esc(f.alamatPenerima):""}<br>di tempat</p>
+  ${paras}
+  <div class="signblock"><div>Hormat kami,</div>${sig}<div><b><u>${esc(f.pengirim||"Nama Pengirim")}</u></b>${f.jabatan?"<br>"+esc(f.jabatan):""}</div></div>`;
+}
+function renderLetter(){const el=$("#letterPreview");if(el)el.innerHTML=letterHTML()}
+function letterText(){const tmp=document.createElement("div");tmp.innerHTML=letterHTML();return tmp.innerText}
+function printLetter(){S.seq=(S.seq||0)+1;saveState();renderLetter();
+  $("#printArea").innerHTML=`<div class="a4">${letterHTML()}</div>`;
+  logActivity("surat",curTpl.name);window.print()}
+async function copyLetter(){try{await navigator.clipboard.writeText(letterText());toast(t("copied"))}catch(e){toast(letterText().slice(0,80)+"…")}
+  logActivity("surat",curTpl.name+" (salin teks)")}
+function downloadDoc(){const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><style>body{font-family:Georgia,serif;line-height:1.65}.kop{border-bottom:3px double #000;padding-bottom:8px}.signblock{width:260px;margin-left:auto;margin-top:30px}</style></head><body>${letterHTML()}</body></html>`;
+  downloadBlob(new Blob(["\ufeff"+html],{type:"application/msword"}),curTpl.id+".doc");
+  logActivity("surat",curTpl.name+" (.doc)");toast(t("done"))}
+function saveDraft(){const f=letterValues();S.kop={ini:f.kopIni,inst:f.kopInst,addr:f.kopAddr,contact:f.kopContact};
+  S.drafts.unshift({id:Date.now(),tpl:curTpl.id,name:curTpl.name+" — "+(f.perihal||""),values:f,at:Date.now()});
+  S.drafts=S.drafts.slice(0,30);saveState();renderDrafts();toast(t("saved"))}
+function renderDrafts(){const el=$("#draftList");if(!el)return;
+  el.innerHTML=S.drafts.length?S.drafts.map(d=>`<li><span class="nm">${esc(d.name)}</span><span>${new Date(d.at).toLocaleDateString("id-ID")}</span>
+   <button class="mini" onclick="loadDraft(${d.id})">${t("load")}</button>
+   <button class="mini" onclick="delDraft(${d.id})">${t("del")}</button></li>`).join("")
+  :`<li><span class="nm">${t("emptyDraft")}</span></li>`}
+function loadDraft(id){const d=S.drafts.find(x=>x.id===id);if(!d)return;pickTpl(d.tpl);
+  $$("#letterFields [data-f]").forEach(el=>{if(d.values[el.dataset.f]!=null)el.value=d.values[el.dataset.f]});
+  $("#kopIni").value=d.values.kopIni||"CD";$("#kopInst").value=d.values.kopInst||"";$("#kopAddr").value=d.values.kopAddr||"";$("#kopContact").value=d.values.kopContact||"";
+  renderLetter();go("surat")}
+function delDraft(id){S.drafts=S.drafts.filter(x=>x.id!==id);saveState();renderDrafts()}
+function applyKop(){if(!S.kop)return;$("#kopIni").value=S.kop.ini||"CD";$("#kopInst").value=S.kop.inst||"";$("#kopAddr").value=S.kop.addr||"";$("#kopContact").value=S.kop.contact||""}
+</script>
+<script>
+"use strict";
+/* ---------- PDF helpers ---------- */
+function needLibs(){if(!window.PDFLib){toast(t("needLib"));return false}return true}
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function parseRange(str,total){
+  const out=[];if(!str||!str.trim())return null;
+  for(const part of str.split(",")){const p=part.trim();if(!p)continue;
+    const m=p.match(/^(\d+)\s*-\s*(\d+)$/);
+    if(m){let a=+m[1],b=+m[2];if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)if(i>=1&&i<=total&&!out.includes(i))out.push(i)}
+    else if(/^\d+$/.test(p)){const i=+p;if(i>=1&&i<=total&&!out.includes(i))out.push(i)}
+    else return null}
+  return out.length?out.sort((a,b)=>a-b):null;
+}
+async function loadPdfLib(file){const buf=await file.arrayBuffer();return {buf,doc:await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true})}}
+async function savePdf(doc,name,type,title){const bytes=await doc.save();
+  downloadBlob(new Blob([bytes],{type:"application/pdf"}),name);
+  logActivity(type,title);toast(t("done"))}
+function setupDrop(dropId,inputId,onFiles){
+  const drop=$("#"+dropId),input=$("#"+inputId);
+  drop.addEventListener("click",e=>{if(e.target!==input)input.click()});
+  input.addEventListener("change",()=>{if(input.files.length)onFiles([...input.files]);input.value=""});
+  ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+  drop.addEventListener("drop",e=>{const fs=[...e.dataTransfer.files];if(fs.length)onFiles(fs)});
+}
+const pdfOnly=fs=>fs.filter(f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name));
+
+/* ---------- extract ---------- */
+let extFileObj=null,extPages=0;
+async function onExtractFile(files){
+  const f=pdfOnly(files)[0];if(!f)return toast(t("needPdf"));extFileObj=f;
+  $("#extInfo").innerHTML=`<p class="sub">⏳ ${esc(f.name)} (${fmtSize(f.size)})…</p>`;
+  try{
+    const buf=await f.arrayBuffer();let meta={},pages=0;
+    if(window.PDFLib){const doc=await PDFLib.PDFDocument.load(buf.slice(0),{ignoreEncryption:true});
+      pages=doc.getPageCount();meta={title:doc.getTitle(),author:doc.getAuthor(),creator:doc.getCreator(),producer:doc.getProducer()}}
+    let text="";
+    if(window.pdfjsLib){const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;pages=pdf.numPages;
+      for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const tc=await page.getTextContent();
+        let line="",lastY=null;const lines=[];
+        for(const item of tc.items){const y=Math.round(item.transform[5]);
+          if(lastY!==null&&Math.abs(y-lastY)>2){lines.push(line);line=""}
+          line+=item.str+(item.hasEOL?"\n":" ");lastY=y}
+        if(line)lines.push(line);
+        text+=`\n----- Halaman ${i} -----\n`+lines.join("\n").trim()+"\n"}}
+    extPages=pages;$("#extText").value=text.trim();
+    $("#extRange").placeholder=`1-${pages}`;
+    $("#extInfo").innerHTML=`<div class="note" style="background:#EAF3FF;border-color:#BFD9FF">
+      <b>${esc(f.name)}</b> · ${pages} halaman · ${fmtSize(f.size)}
+      ${meta.title?`<br>Judul: ${esc(meta.title)}`:""}${meta.author?`<br>Penulis: ${esc(meta.author)}`:""}
+      ${meta.creator?`<br>Dibuat dengan: ${esc(meta.creator)}`:""}${meta.producer?`<br>Produser: ${esc(meta.producer)}`:""}</div>`;
+    logActivity("extract","Ekstrak teks: "+f.name);
+  }catch(e){$("#extInfo").innerHTML=`<p class="note">Gagal membaca PDF: ${esc(e.message)}</p>`}
+}
+async function extractPages(){
+  if(!extFileObj)return toast(t("needPdf"));if(!needLibs())return;
+  const pages=parseRange($("#extRange").value,extPages);
+  if(!pages)return toast(t("rangeBad"));
+  try{const {doc}=await loadPdfLib(extFileObj);const out=await PDFLib.PDFDocument.create();
+    const copied=await out.copyPages(doc,pages.map(p=>p-1));copied.forEach(p=>out.addPage(p));
+    await savePdf(out,"ekstrak-halaman.pdf","extract",`Ekstrak halaman ${pages.join(",")} dari ${extFileObj.name}`);
+  }catch(e){toast(e.message)}
+}
+async function extractImages(){
+  if(!extFileObj)return toast(t("needPdf"));
+  if(!window.pdfjsLib)return toast(t("needLib"));
+  try{const buf=await extFileObj.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    let count=0;
+    for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const ops=await page.getOperatorList();
+      const seen=new Set();
+      for(let j=0;j<ops.fnArray.length;j++){
+        if(ops.fnArray[j]!==pdfjsLib.OPS.paintImageXObject&&ops.fnArray[j]!==pdfjsLib.OPS.paintInlineImageXObject)continue;
+        const name=ops.argsArray[j][0];if(seen.has(name))continue;seen.add(name);
+        const img=await new Promise(res=>{try{page.objs.get(name,res)}catch(e){res(null)}});
+        if(!img||!img.width)continue;
+        const c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+        const ctx=c.getContext("2d");const id=ctx.createImageData(img.width,img.height);
+        const data=img.data,kind=img.kind;
+        for(let px=0;px<img.width*img.height;px++){
+          if(kind===pdfjsLib.ImageKind.RGBA_32BPP){id.data.set(data.subarray(px*4,px*4+4),px*4)}
+          else if(kind===pdfjsLib.ImageKind.RGB_24BPP){id.data[px*4]=data[px*3];id.data[px*4+1]=data[px*3+1];id.data[px*4+2]=data[px*3+2];id.data[px*4+3]=255}
+          else{const v=data[px]||0;id.data[px*4]=v;id.data[px*4+1]=v;id.data[px*4+2]=v;id.data[px*4+3]=255}}
+        ctx.putImageData(id,0,0);count++;
+        await new Promise(r=>c.toBlob(b=>{downloadBlob(b,`gambar-h${i}-${count}.png`);r()},"image/png"));
+      }}
+    if(!count)toast(t("noImg"));else{logActivity("extract",`Ekstrak ${count} gambar dari ${extFileObj.name}`);toast(t("done"))}
+  }catch(e){toast(e.message)}
+}
+function downloadTxt(){const txt=$("#extText").value;if(!txt)return toast(t("needPdf"));
+  downloadBlob(new Blob([txt],{type:"text/plain;charset=utf-8"}),"ekstrak-teks.txt");
+  logActivity("extract","Unduh teks .txt");toast(t("done"))}
+
+/* ---------- merge / split / tools ---------- */
+let mergeList=[],imgList=[],toolFileObj=null,toolPages=0;
+function renderFileList(elId,list,moveFn,delFn){
+  $("#"+elId).innerHTML=list.map((f,i)=>`<li><span>${i+1}.</span><span class="nm">${esc(f.name)}</span><span>${fmtSize(f.size)}</span>
+   <button class="mini" onclick="${moveFn}(${i},-1)" ${i===0?"disabled":""}>↑</button>
+   <button class="mini" onclick="${moveFn}(${i},1)" ${i===list.length-1?"disabled":""}>↓</button>
+   <button class="mini" onclick="${delFn}(${i})">✕</button></li>`).join("");
+}
+function moveMerge(i,d){const j=i+d;if(j<0||j>=mergeList.length)return;[mergeList[i],mergeList[j]]=[mergeList[j],mergeList[i]];renderFileList("mergeList",mergeList,"moveMerge","delMerge")}
+function delMerge(i){mergeList.splice(i,1);renderFileList("mergeList",mergeList,"moveMerge","delMerge")}
+function moveImg(i,d){const j=i+d;if(j<0||j>=imgList.length)return;[imgList[i],imgList[j]]=[imgList[j],imgList[i]];renderFileList("imgList",imgList,"moveImg","delImg")}
+function delImg(i){imgList.splice(i,1);renderFileList("imgList",imgList,"moveImg","delImg")}
+async function mergePdfs(){
+  if(mergeList.length<2)return toast(LANG==="id"?"Pilih minimal 2 PDF untuk digabung.":"Choose at least 2 PDFs to merge.");
+  if(!needLibs())return;
+  try{const out=await PDFLib.PDFDocument.create();let total=0;
+    for(const f of mergeList){const {doc}=await loadPdfLib(f);
+      const copied=await out.copyPages(doc,doc.getPageIndices());copied.forEach(p=>out.addPage(p));total+=copied.length}
+    out.setTitle("ChainlyDocs — PDF Gabungan");out.setProducer("ChainlyDocs");
+    await savePdf(out,"gabungan-chainlydocs.pdf","merge",`Gabung ${mergeList.length} PDF (${total} halaman)`);
+  }catch(e){toast(e.message)}
+}
+async function imagesToPdf(){
+  if(!imgList.length)return toast(LANG==="id"?"Pilih gambar dulu.":"Choose images first.");
+  if(!needLibs())return;
+  try{const out=await PDFLib.PDFDocument.create();
+    for(const f of imgList){const buf=await f.arrayBuffer();
+      const img=/png$/i.test(f.type)||/\.png$/i.test(f.name)?await out.embedPng(buf):await out.embedJpg(buf);
+      const maxW=595,maxH=842,scale=Math.min(maxW/img.width,maxH/img.height,1);
+      const page=out.addPage([img.width*scale+40,img.height*scale+40]);
+      page.drawImage(img,{x:20,y:20,width:img.width*scale,height:img.height*scale})}
+    await savePdf(out,"gambar-chainlydocs.pdf","merge",`Gambar jadi PDF (${imgList.length} gambar)`);
+  }catch(e){toast(e.message)}
+}
+async function onToolFile(files){const f=pdfOnly(files)[0];if(!f)return toast(t("needPdf"));toolFileObj=f;
+  try{const {doc}=await loadPdfLib(f);toolPages=doc.getPageCount();
+    $("#toolInfo").innerHTML=`<b>${esc(f.name)}</b> · ${toolPages} halaman · ${fmtSize(f.size)}`;
+    $("#splitRange").placeholder=`1-${toolPages}`;
+  }catch(e){toast(e.message)}}
+async function splitPdf(){
+  if(!toolFileObj)return toast(t("needPdf"));if(!needLibs())return;
+  const pages=parseRange($("#splitRange").value,toolPages);
+  if(!pages)return toast(t("rangeBad"));
+  try{const {doc}=await loadPdfLib(toolFileObj);const out=await PDFLib.PDFDocument.create();
+    const copied=await out.copyPages(doc,pages.map(p=>p-1));copied.forEach(p=>out.addPage(p));
+    await savePdf(out,"pisahan-chainlydocs.pdf","merge",`Pisah halaman ${pages.join(",")} dari ${toolFileObj.name}`);
+  }catch(e){toast(e.message)}
+}
+async function rotatePdf(){
+  if(!toolFileObj)return toast(t("needPdf"));if(!needLibs())return;
+  const deg=+$("#rotDeg").value;
+  try{const {doc}=await loadPdfLib(toolFileObj);
+    doc.getPages().forEach(p=>p.setRotation(PDFLib.degrees(((p.getRotation().angle+deg)%360+360)%360)));
+    await savePdf(doc,"putar-chainlydocs.pdf","merge",`Putar ${deg}°: ${toolFileObj.name}`);
+  }catch(e){toast(e.message)}
+}
+async function pageNumbers(){
+  if(!toolFileObj)return toast(t("needPdf"));if(!needLibs())return;
+  try{const {doc}=await loadPdfLib(toolFileObj);
+    const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+    const pages=doc.getPages();
+    pages.forEach((p,i)=>{const {width}=p.getSize();const label=`${i+1} / ${pages.length}`;
+      p.drawText(label,{x:width/2-font.widthOfTextAtSize(label,10)/2,y:24,size:10,font,color:PDFLib.rgb(.35,.42,.55)})});
+    await savePdf(doc,"nomor-halaman-chainlydocs.pdf","merge","Nomor halaman: "+toolFileObj.name);
+  }catch(e){toast(e.message)}
+}
+async function watermarkPdf(){
+  if(!toolFileObj)return toast(t("needPdf"));if(!needLibs())return;
+  const wm=$("#wmText").value.trim();if(!wm)return toast(LANG==="id"?"Isi teks watermark dulu.":"Enter watermark text first.");
+  try{const {doc}=await loadPdfLib(toolFileObj);
+    const font=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    doc.getPages().forEach(p=>{const {width,height}=p.getSize();const size=Math.min(64,width/wm.length*1.7);
+      p.drawText(wm,{x:width/2-font.widthOfTextAtSize(wm,size)/2.6,y:height/2.4,size,font,
+        color:PDFLib.rgb(.04,.42,1),opacity:.16,rotate:PDFLib.degrees(32)})});
+    await savePdf(doc,"watermark-chainlydocs.pdf","merge",`Watermark "${wm}": ${toolFileObj.name}`);
+  }catch(e){toast(e.message)}
+}
+
+/* ---------- signature ---------- */
+let sigStack=[],drawing=false,lastPt=null,stampPos=null,stampScale=1,stampPageSize=null;
+function sigCtx(){return $("#sigCanvas").getContext("2d")}
+function pushSig(){sigStack.push($("#sigCanvas").toDataURL());if(sigStack.length>30)sigStack.shift()}
+function sigPoint(e){const c=$("#sigCanvas"),r=c.getBoundingClientRect();
+  const x=(e.touches?e.touches[0].clientX:e.clientX),y=(e.touches?e.touches[0].clientY:e.clientY);
+  return {x:(x-r.left)*c.width/r.width,y:(y-r.top)*c.height/r.height}}
+function initSigCanvas(){
+  const c=$("#sigCanvas"),ctx=sigCtx();ctx.lineCap="round";ctx.lineJoin="round";
+  const start=e=>{e.preventDefault();pushSig();drawing=true;lastPt=sigPoint(e)};
+  const move=e=>{if(!drawing)return;e.preventDefault();const p=sigPoint(e);
+    ctx.strokeStyle=$("#penColor").value;ctx.lineWidth=+$("#penSize").value*1.6;
+    ctx.beginPath();ctx.moveTo(lastPt.x,lastPt.y);ctx.lineTo(p.x,p.y);ctx.stroke();lastPt=p};
+  const end=()=>drawing=false;
+  c.addEventListener("mousedown",start);c.addEventListener("mousemove",move);
+  window.addEventListener("mouseup",end);
+  c.addEventListener("touchstart",start,{passive:false});c.addEventListener("touchmove",move,{passive:false});
+  c.addEventListener("touchend",end);
+  $("#sigUpload").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+    const img=new Image();img.onload=()=>{pushSig();const ctx2=sigCtx();ctx2.clearRect(0,0,640,300);
+      const s=Math.min(620/img.width,280/img.height);ctx2.drawImage(img,(640-img.width*s)/2,(300-img.height*s)/2,img.width*s,img.height*s);
+      URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)});
+}
+function sigClear(){pushSig();sigCtx().clearRect(0,0,640,300)}
+function sigUndo(){const prev=sigStack.pop();if(!prev)return;const img=new Image();
+  img.onload=()=>{sigCtx().clearRect(0,0,640,300);sigCtx().drawImage(img,0,0)};img.src=prev}
+function typeSignature(){
+  const name=$("#sigName").value.trim()||ssoName;if(!name)return toast(LANG==="id"?"Ketik nama dulu.":"Type your name first.");
+  pushSig();const ctx=sigCtx();ctx.clearRect(0,0,640,300);
+  ctx.fillStyle=$("#penColor").value;ctx.textAlign="center";ctx.textBaseline="middle";
+  let size=92;ctx.font=`${size}px ${$("#sigFont").value}`;
+  while(ctx.measureText(name).width>600&&size>30){size-=6;ctx.font=`${size}px ${$("#sigFont").value}`}
+  ctx.fillText(name,320,155);
+}
+function trimmedSigDataUrl(){
+  const c=$("#sigCanvas"),ctx=sigCtx();const data=ctx.getImageData(0,0,c.width,c.height).data;
+  let minX=c.width,minY=c.height,maxX=0,maxY=0,found=false;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+    if(data[(y*c.width+x)*4+3]>10){found=true;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}}
+  if(!found)return null;
+  const pad=12;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+  maxX=Math.min(c.width,maxX+pad);maxY=Math.min(c.height,maxY+pad);
+  const out=document.createElement("canvas");out.width=maxX-minX;out.height=maxY-minY;
+  out.getContext("2d").drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height);
+  return out.toDataURL("image/png");
+}
+function saveSignature(){const url=trimmedSigDataUrl();
+  if(!url)return toast(LANG==="id"?"Gambar, unggah, atau ketik tanda tangan dulu.":"Draw, upload, or type a signature first.");
+  S.signature=url;S.sigName=$("#sigName").value.trim()||ssoName;saveState();renderSavedSig();renderLetter();
+  logActivity("ttd","Simpan tanda tangan");toast(t("saved"))}
+function renderSavedSig(){const img=$("#savedSigImg");
+  if(S.signature){img.src=S.signature;img.classList.remove("hidden");$("#noSig").classList.add("hidden")}
+  else{img.classList.add("hidden");$("#noSig").classList.remove("hidden")}}
+function downloadSignature(){const url=S.signature||trimmedSigDataUrl();
+  if(!url)return toast(t("noSigSaved"));
+  fetch(url).then(r=>r.blob()).then(b=>downloadBlob(b,"tanda-tangan.png"))}
+async function renderStampPage(){
+  const f=$("#stampFile").files[0];if(!f)return toast(t("needPdf"));
+  if(!S.signature)return toast(t("noSigSaved"));
+  if(!window.pdfjsLib)return toast(t("needLib"));
+  try{const buf=await f.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
+    const pageNo=Math.min(Math.max(1,+$("#stampPage").value||1),pdf.numPages);
+    $("#stampPage").value=pageNo;
+    const page=await pdf.getPage(pageNo);
+    const viewport=page.getViewport({scale:1.4});stampScale=viewport.scale;
+    stampPageSize={w:viewport.width/viewport.scale,h:viewport.height/viewport.scale};
+    const wrap=$("#stampWrap");wrap.innerHTML="";
+    const canvas=document.createElement("canvas");canvas.width=viewport.width;canvas.height=viewport.height;
+    canvas.style.width=Math.min(viewport.width,560)+"px";
+    wrap.appendChild(canvas);
+    await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+    const dispW=canvas.getBoundingClientRect().width||560;
+    const ratio=dispW/viewport.width;
+    const stamp=document.createElement("div");stamp.className="stamp";stamp.id="stampBox";
+    const w=+$("#stampW").value||170;
+    stamp.style.width=w+"px";
+    stamp.innerHTML=`<img src="${S.signature}" alt="TTD">`;
+    stampPos={x:dispW-w-24,y:canvas.getBoundingClientRect().height-110};
+    stamp.style.left=stampPos.x+"px";stamp.style.top=stampPos.y+"px";
+    wrap.appendChild(stamp);
+    let drag=null;
+    stamp.addEventListener("pointerdown",e=>{drag={dx:e.clientX-stampPos.x,dy:e.clientY-stampPos.y};stamp.setPointerCapture(e.pointerId)});
+    stamp.addEventListener("pointermove",e=>{if(!drag)return;
+      stampPos.x=e.clientX-drag.dx;stampPos.y=e.clientY-drag.dy;
+      stamp.style.left=stampPos.x+"px";stamp.style.top=stampPos.y+"px"});
+    stamp.addEventListener("pointerup",()=>drag=null);
+    canvas.addEventListener("click",e=>{const r=canvas.getBoundingClientRect();
+      stampPos.x=e.clientX-r.left-(+$("#stampW").value||170)/2;stampPos.y=e.clientY-r.top-30;
+      stamp.style.left=stampPos.x+"px";stamp.style.top=stampPos.y+"px"});
+    wrap.dataset.ratio=ratio;wrap.dataset.page=pageNo;
+  }catch(e){toast(e.message)}
+}
+async function applyStamp(){
+  const f=$("#stampFile").files[0];if(!f)return toast(t("needPdf"));
+  if(!S.signature)return toast(t("noSigSaved"));if(!needLibs())return;
+  if(!stampPos)return toast(LANG==="id"?"Tampilkan halaman dulu, lalu atur posisi tanda tangan.":"Show the page first, then position the signature.");
+  try{const {doc}=await loadPdfLib(f);
+    const pageNo=+$("#stampWrap").dataset.page||1;
+    const page=doc.getPage(pageNo-1);const {width,height}=page.getSize();
+    const ratio=+$("#stampWrap").dataset.ratio||1;
+    const dispW=+$("#stampW").value||170;
+    const pdfW=dispW/(stampScale*ratio);
+    const pngBytes=await (await fetch(S.signature)).arrayBuffer();
+    const img=await doc.embedPng(pngBytes);
+    const pdfH=pdfW*img.height/img.width;
+    const x=stampPos.x/(stampScale*ratio);
+    const yTop=stampPos.y/(stampScale*ratio);
+    const y=height-yTop-pdfH;
+    page.drawImage(img,{x,y,width:pdfW,height:pdfH});
+    if($("#stampMeta").checked){
+      const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+      const name=S.sigName||ssoName||"";
+      if(name)page.drawText(name,{x,y:y-14,size:10,font,color:PDFLib.rgb(.04,.16,.42)});
+      page.drawText(fmtDateID(todayISO()),{x,y:y-27,size:9,font,color:PDFLib.rgb(.35,.42,.55)});
+    }
+    await savePdf(doc,"bertanda-tangan-chainlydocs.pdf","ttd","Tanda tangan PDF: "+f.name);
+  }catch(e){toast(e.message)}
+}
+
+/* ---------- dashboard ---------- */
+let dashRange=7;
+function setRange(n){dashRange=n;renderDashboard()}
+const TYPE_LABEL={surat:["Surat","#0B6BFF"],extract:["Ekstrak","#7C4DFF"],merge:["Gabung/Pisah","#0E9F6E"],ttd:["TTD","#E8930C"]};
+function renderRecent(){
+  const html=S.activity.length?S.activity.slice(0,8).map(a=>{
+    const[label,color]=TYPE_LABEL[a.type]||[a.type,"#5B6B84"];
+    return `<li><span style="color:${color}">●</span><span>${esc(a.title)}</span>
+     <span class="when">${new Date(a.ts).toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${new Date(a.ts).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span></li>`}).join("")
+   :`<li>${t("emptyRecent")}</li>`;
+  $("#recentHome").innerHTML=html;const rd=$("#recentDash");if(rd)rd.innerHTML=html;
+}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();
+  cv.width=r.width*dpr;cv.height=r.height*dpr;const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  return {ctx,w:r.width,h:r.height}}
+function renderDashboard(){
+  $("#range7").classList.toggle("on",dashRange===7);
+  $("#range30").classList.toggle("on",dashRange===30);
+  const now=new Date();const days=[];
+  for(let i=dashRange-1;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);
+    days.push({key:d.toDateString(),label:d.toLocaleDateString("id-ID",{day:"numeric",month:"short"}),count:0})}
+  const byType={surat:0,extract:0,merge:0,ttd:0};let inRange=0;
+  for(const a of S.activity){if(byType[a.type]!=null)byType[a.type]++;
+    const day=days.find(d=>d.key===new Date(a.ts).toDateString());
+    if(day){day.count++;inRange++}}
+  const kpis=[[inRange,LANG==="id"?`Dokumen ${dashRange} hari`:`Documents ${dashRange} days`],
+    [S.activity.length,LANG==="id"?"Total aktivitas":"Total activity"],
+    [S.drafts.length,LANG==="id"?"Draf surat":"Letter drafts"],
+    [S.signature?(LANG==="id"?"Aktif":"Active"):"—",LANG==="id"?"Tanda tangan":"Signature"]];
+  $("#kpis").innerHTML=kpis.map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  /* line chart */
+  const {ctx,w,h}=setupCanvas($("#lineChart"));
+  const padL=34,padR=14,padT=16,padB=30,cw=w-padL-padR,ch=h-padT-padB;
+  const max=Math.max(1,...days.map(d=>d.count));
+  ctx.strokeStyle="#DCE6F5";ctx.fillStyle="#5B6B84";ctx.font="11px system-ui";ctx.textAlign="right";
+  for(let g=0;g<=max;g++){const y=padT+ch-(g/max)*ch;
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+    if(max<=6||g%Math.ceil(max/5)===0)ctx.fillText(g,padL-6,y+4)}
+  const pts=days.map((d,i)=>({x:padL+(days.length===1?cw/2:i*cw/(days.length-1)),y:padT+ch-(d.count/max)*ch,d}));
+  const grad=ctx.createLinearGradient(0,padT,0,h-padB);
+  grad.addColorStop(0,"rgba(11,107,255,.32)");grad.addColorStop(1,"rgba(11,107,255,.02)");
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x,h-padB);ctx.lineTo(pts[0].x,h-padB);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle="#0B6BFF";ctx.lineWidth=2.6;ctx.lineJoin="round";ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3.6,0,7);ctx.fillStyle="#fff";ctx.fill();
+    ctx.strokeStyle="#0B6BFF";ctx.lineWidth=2;ctx.stroke()});
+  ctx.fillStyle="#5B6B84";ctx.textAlign="center";
+  const step=Math.ceil(days.length/7);
+  pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)
+    ctx.fillText(p.d.label,Math.min(Math.max(p.x,26),w-26),h-10)});
+  const cv=$("#lineChart");
+  cv.onpointermove=cv.ontouchstart=e=>{const r=cv.getBoundingClientRect();
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    let best=pts[0];pts.forEach(p=>{if(Math.abs(p.x-x)<Math.abs(best.x-x))best=p});
+    renderDashboard._tip=best;drawTip()};
+  function drawTip(){const p=renderDashboard._tip;if(!p)return;
+    const label=`${p.d.label}: ${p.d.count}`;ctx.font="bold 12px system-ui";
+    const tw=ctx.measureText(label).width+16;
+    const tx=Math.min(Math.max(p.x-tw/2,4),w-tw-4),ty=Math.max(p.y-40,4);
+    ctx.fillStyle="#0A2A6B";ctx.beginPath();ctx.roundRect(tx,ty,tw,24,7);ctx.fill();
+    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(label,tx+tw/2,ty+16)}
+  /* donut */
+  const d2=setupCanvas($("#donutChart"));const c2=d2.ctx;
+  const total=Object.values(byType).reduce((a,b)=>a+b,0);
+  const cx=d2.w/2,cy=d2.h/2,R=Math.min(d2.w,d2.h)/2-16;
+  if(!total){c2.beginPath();c2.arc(cx,cy,R,0,7);c2.strokeStyle="#DCE6F5";c2.lineWidth=30;c2.stroke();
+    c2.fillStyle="#5B6B84";c2.font="13px system-ui";c2.textAlign="center";
+    c2.fillText(LANG==="id"?"Belum ada data":"No data yet",cx,cy+4)}
+  else{let ang=-Math.PI/2;
+    for(const [type,count] of Object.entries(byType)){if(!count)continue;
+      const sweep=count/total*Math.PI*2;
+      c2.beginPath();c2.arc(cx,cy,R,ang,ang+sweep);c2.strokeStyle=TYPE_LABEL[type][1];
+      c2.lineWidth=30;c2.stroke();ang+=sweep}
+    c2.fillStyle="#0A2A6B";c2.font="800 26px system-ui";c2.textAlign="center";
+    c2.fillText(total,cx,cy+2);c2.fillStyle="#5B6B84";c2.font="12px system-ui";
+    c2.fillText(LANG==="id"?"aktivitas":"activities",cx,cy+20)}
+  $("#donutLegend").innerHTML=Object.entries(byType).map(([type,count])=>{
+    const[label,color]=TYPE_LABEL[type];const pct=total?Math.round(count/total*100):0;
+    return `<span><i style="background:${color}"></i>${label} ${count} (${pct}%)</span>`}).join("");
+  renderRecent();
+}
+
+/* ---------- init ---------- */
+function init(){
+  loadState();
+  renderTplGrid();renderLetterFields();
+  ["kopIni","kopInst","kopAddr","kopContact","useSig"].forEach(id=>$("#"+id).addEventListener("input",renderLetter));
+  setupDrop("extDrop","extFile",onExtractFile);
+  setupDrop("mergeDrop","mergeFiles",fs=>{mergeList.push(...pdfOnly(fs));renderFileList("mergeList",mergeList,"moveMerge","delMerge")});
+  setupDrop("imgDrop","imgFiles",fs=>{imgList.push(...fs.filter(f=>f.type.startsWith("image/")));renderFileList("imgList",imgList,"moveImg","delImg")});
+  setupDrop("toolDrop","toolFile",onToolFile);
+  initSigCanvas();applyLang();applyKop();renderDrafts();renderSavedSig();renderLetter();initSso();
+  window.addEventListener("resize",()=>{if(curView==="dashboard")renderDashboard()});
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
